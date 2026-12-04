@@ -9,8 +9,8 @@ function escapeCell(value: string | number): string {
 }
 
 export function expensesToCSV(expenses: Expense[]): string {
-  const header = ["Date", "Category", "Description", "Amount"];
-  const rows = expenses.map((e) => [e.date, e.category, e.description, e.amount.toFixed(2)]);
+  const header = ["Date", "Category", "Amount", "Description"];
+  const rows = expenses.map((e) => [e.date, e.category, e.amount.toFixed(2), e.description]);
   return [header, ...rows].map((r) => r.map(escapeCell).join(",")).join("\r\n");
 }
 

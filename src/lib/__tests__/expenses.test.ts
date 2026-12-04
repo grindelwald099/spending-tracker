@@ -59,8 +59,8 @@ describe("CSV export", () => {
   it("escapes quotes, commas and formula prefixes", () => {
     const csv = expensesToCSV([make("2024-01-01", 5, "Other", 'Say "hi", ok'), make("2024-01-02", 1, "Other", "=SUM(A1)")]);
     const lines = csv.split("\r\n");
-    expect(lines[0]).toBe("Date,Category,Description,Amount");
-    expect(lines[1]).toBe('2024-01-01,Other,"Say ""hi"", ok",5.00');
-    expect(lines[2]).toBe("2024-01-02,Other,'=SUM(A1),1.00");
+    expect(lines[0]).toBe("Date,Category,Amount,Description");
+    expect(lines[1]).toBe('2024-01-01,Other,5.00,"Say ""hi"", ok"');
+    expect(lines[2]).toBe("2024-01-02,Other,1.00,'=SUM(A1)");
   });
 });

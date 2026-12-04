@@ -9,9 +9,10 @@ import { CategoryDonut, DailyTrendChart, MonthlyBarChart } from "@/components/Ch
 import { ExpenseList } from "@/components/ExpenseList";
 import { EmptyState } from "@/components/EmptyState";
 import { DashboardSkeleton } from "@/components/Skeletons";
-import { PlusIcon } from "@/components/icons";
+import { DownloadIcon, PlusIcon } from "@/components/icons";
 import { sortExpenses } from "@/lib/expenses";
-import { toISODate } from "@/lib/format";
+import { toISODate, todayISO } from "@/lib/format";
+import { downloadCSV } from "@/lib/csv";
 
 export default function DashboardPage() {
   const { expenses, status } = useExpenses();
@@ -31,9 +32,18 @@ export default function DashboardPage() {
         title="Dashboard"
         subtitle={status === "ready" ? `${greeting}. Here's how your spending looks.` : "Loading your data…"}
         actions={
-          <button onClick={openAdd} className="btn-primary hidden lg:inline-flex">
-            <PlusIcon width={18} height={18} /> Add expense
-          </button>
+          <>
+            <button
+              onClick={() => downloadCSV(expenses, `expenses-${todayISO()}.csv`)}
+              className="btn-secondary"
+              disabled={status !== "ready" || expenses.length === 0}
+            >
+              <DownloadIcon width={18} height={18} /> Export Data
+            </button>
+            <button onClick={openAdd} className="btn-primary hidden lg:inline-flex">
+              <PlusIcon width={18} height={18} /> Add expense
+            </button>
+          </>
         }
       />
 
