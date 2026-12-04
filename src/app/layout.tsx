@@ -1,9 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import { AppShell } from "@/components/AppShell";
-import { ExpensesProvider } from "@/components/ExpensesProvider";
 import { ToastProvider } from "@/components/ToastProvider";
-import { ExpenseDialogProvider } from "@/components/ExpenseDialogProvider";
+import { AppProviders } from "@/components/AppProviders";
 
 export const metadata: Metadata = {
   title: { default: "Ledgerly · Expense Tracker", template: "%s · Ledgerly" },
@@ -21,11 +19,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body className="font-sans">
         <ToastProvider>
-          <ExpensesProvider>
-            <ExpenseDialogProvider>
-              <AppShell>{children}</AppShell>
-            </ExpenseDialogProvider>
-          </ExpensesProvider>
+          <AppProviders>{children}</AppProviders>
         </ToastProvider>
       </body>
     </html>

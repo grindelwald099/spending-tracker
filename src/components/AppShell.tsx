@@ -3,13 +3,16 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { HomeIcon, ListIcon, PlusIcon, WalletIcon } from "./icons";
+import { CloudIcon, HomeIcon, ListIcon, PlusIcon, WalletIcon } from "./icons";
 import { useExpenseDialogs } from "./ExpenseDialogProvider";
 import { useExpenses } from "./ExpensesProvider";
+import { SyncChip } from "./cloud/SyncChip";
+import { ActivityTray } from "./cloud/ActivityTray";
 
 const NAV = [
   { href: "/", label: "Dashboard", icon: HomeIcon },
   { href: "/expenses", label: "Expenses", icon: ListIcon },
+  { href: "/exports", label: "Export Hub", short: "Exports", icon: CloudIcon },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -42,17 +45,23 @@ export function AppShell({ children }: { children: ReactNode }) {
         <button onClick={openAdd} className="btn-primary mt-6 w-full">
           <PlusIcon width={18} height={18} /> Add expense
         </button>
-        <p className="mt-auto px-3 text-xs leading-relaxed text-slate-400">
-          Your data stays in this browser (localStorage). Export to CSV any time.
-        </p>
+        <div className="mt-auto space-y-3">
+          <SyncChip />
+          <p className="px-3 text-xs leading-relaxed text-slate-400">
+            Your data stays in this browser (localStorage). Export, share and back it up from the Export Hub.
+          </p>
+        </div>
       </aside>
 
       {/* Mobile top bar */}
       <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200 bg-white/90 px-4 py-3 backdrop-blur lg:hidden">
         <Brand />
-        <button onClick={openAdd} className="btn-primary px-3 py-2" aria-label="Add expense">
-          <PlusIcon width={18} height={18} /> <span className="hidden sm:inline">Add</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <SyncChip />
+          <button onClick={openAdd} className="btn-primary px-3 py-2" aria-label="Add expense">
+            <PlusIcon width={18} height={18} /> <span className="hidden sm:inline">Add</span>
+          </button>
+        </div>
       </header>
 
       <main className="pb-24 lg:pb-10 lg:pl-64">
@@ -63,17 +72,20 @@ export function AppShell({ children }: { children: ReactNode }) {
       </main>
 
       {/* Mobile bottom nav */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-2 border-t border-slate-200 bg-white/95 backdrop-blur lg:hidden">
-        {NAV.map(({ href, label, icon: Icon }) => {
+      <ActivityTray />
+
+      <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t border-slate-200 bg-white/95 backdrop-blur lg:hidden">
+        {NAV.map(({ href, label, short, icon: Icon }) => {
           const active = pathname === href;
           return (
             <Link
               key={href}
               href={href}
+              aria-current={active ? "page" : undefined}
               className={`flex flex-col items-center gap-0.5 py-2.5 text-xs font-medium ${active ? "text-brand-600" : "text-slate-500"}`}
             >
               <Icon />
-              {label}
+              {short ?? label}
             </Link>
           );
         })}

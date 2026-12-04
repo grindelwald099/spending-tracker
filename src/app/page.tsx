@@ -9,7 +9,7 @@ import { CategoryDonut, DailyTrendChart, MonthlyBarChart } from "@/components/Ch
 import { ExpenseList } from "@/components/ExpenseList";
 import { EmptyState } from "@/components/EmptyState";
 import { DashboardSkeleton } from "@/components/Skeletons";
-import { PlusIcon } from "@/components/icons";
+import { CloudIcon, PlusIcon } from "@/components/icons";
 import { sortExpenses } from "@/lib/expenses";
 import { toISODate } from "@/lib/format";
 
@@ -31,9 +31,14 @@ export default function DashboardPage() {
         title="Dashboard"
         subtitle={status === "ready" ? `${greeting}. Here's how your spending looks.` : "Loading your data…"}
         actions={
-          <button onClick={openAdd} className="btn-primary hidden lg:inline-flex">
-            <PlusIcon width={18} height={18} /> Add expense
-          </button>
+          <>
+            <Link href="/exports" className="btn-secondary">
+              <CloudIcon width={18} height={18} /> Share &amp; export
+            </Link>
+            <button onClick={openAdd} className="btn-primary hidden lg:inline-flex">
+              <PlusIcon width={18} height={18} /> Add expense
+            </button>
+          </>
         }
       />
 

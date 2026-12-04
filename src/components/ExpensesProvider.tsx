@@ -20,6 +20,7 @@ type Action =
   | { type: "delete"; id: string }
   | { type: "restore"; expense: Expense }
   | { type: "clear" }
+  | { type: "import"; expenses: Expense[]; mode: "replace" | "merge" }
   | { type: "storageError"; error: string | null };
 
 function reducer(state: State, action: Action): State {
@@ -46,6 +47,11 @@ function reducer(state: State, action: Action): State {
       return { ...state, expenses: [action.expense, ...state.expenses] };
     case "clear":
       return { ...state, expenses: [] };
+    case "import": {
+      if (action.mode === "replace") return { ...state, expenses: action.expenses };
+      const ids = new Set(state.expenses.map((e) => e.id));
+      return { ...state, expenses: [...action.expenses.filter((e) => !ids.has(e.id)), ...state.expenses] };
+    }
     case "storageError":
       return state.storageError === action.error ? state : { ...state, storageError: action.error };
   }
@@ -58,6 +64,7 @@ interface ExpensesContextValue extends State {
   deleteExpense: (id: string) => Expense | undefined;
   restoreExpense: (expense: Expense) => void;
   clearAll: () => void;
+  importExpenses: (expenses: Expense[], mode: "replace" | "merge") => void;
 }
 
 const ExpensesContext = createContext<ExpensesContextValue | null>(null);
@@ -136,10 +143,14 @@ export function ExpensesProvider({ children }: { children: ReactNode }) {
 
   const restoreExpense = useCallback((expense: Expense) => dispatch({ type: "restore", expense }), []);
   const clearAll = useCallback(() => dispatch({ type: "clear" }), []);
+  const importExpenses = useCallback(
+    (expenses: Expense[], mode: "replace" | "merge") => dispatch({ type: "import", expenses, mode }),
+    [],
+  );
 
   const value = useMemo(
-    () => ({ ...state, addExpense, addMany, updateExpense, deleteExpense, restoreExpense, clearAll }),
-    [state, addExpense, addMany, updateExpense, deleteExpense, restoreExpense, clearAll],
+    () => ({ ...state, addExpense, addMany, updateExpense, deleteExpense, restoreExpense, clearAll, importExpenses }),
+    [state, addExpense, addMany, updateExpense, deleteExpense, restoreExpense, clearAll, importExpenses],
   );
 
   return <ExpensesContext.Provider value={value}>{children}</ExpensesContext.Provider>;

@@ -26,4 +26,5 @@ export const CalendarIcon = (p: P) => (<svg {...base(p)}><rect x="3" y="5" width
 export const TrendIcon = (p: P) => (<svg {...base(p)}><path d="m3 17 6-6 4 4 8-8" /><path d="M14 7h7v7" /></svg>);
 export const TagIcon = (p: P) => (<svg {...base(p)}><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z" /><circle cx="7.5" cy="7.5" r="1.5" /></svg>);
 export const XIcon = (p: P) => (<svg {...base(p)}><path d="M6 6l12 12M18 6 6 18" /></svg>);
+export const CloudIcon = (p: P) => (<svg {...base(p)}><path d="M7 18a5 5 0 0 1-.6-9.96A7 7 0 0 1 19.5 9.5 4.25 4.25 0 0 1 18 18z" /><path d="M12 15V10m0 0-2 2m2-2 2 2" /></svg>);
 export const SparkIcon = (p: P) => (<svg {...base(p)}><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8" /></svg>);
