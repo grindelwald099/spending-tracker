@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { useExpenses } from "@/components/ExpensesProvider";
 import { useExpenseDialogs } from "@/components/ExpenseDialogProvider";
 import { PageHeader } from "@/components/PageHeader";
@@ -9,13 +10,16 @@ import { CategoryDonut, DailyTrendChart, MonthlyBarChart } from "@/components/Ch
 import { ExpenseList } from "@/components/ExpenseList";
 import { EmptyState } from "@/components/EmptyState";
 import { DashboardSkeleton } from "@/components/Skeletons";
-import { PlusIcon } from "@/components/icons";
+import { DownloadIcon, PlusIcon } from "@/components/icons";
+import { ExportDrawer } from "@/components/export/ExportDrawer";
+import { defaultExportOptions } from "@/components/export/useExportOptions";
 import { sortExpenses } from "@/lib/expenses";
 import { toISODate } from "@/lib/format";
 
 export default function DashboardPage() {
   const { expenses, status } = useExpenses();
   const { openAdd } = useExpenseDialogs();
+  const [exportOpen, setExportOpen] = useState(false);
 
   const thisMonth = toISODate(new Date()).slice(0, 7);
   const monthExpenses = expenses.filter((e) => e.date.startsWith(thisMonth));
@@ -31,11 +35,17 @@ export default function DashboardPage() {
         title="Dashboard"
         subtitle={status === "ready" ? `${greeting}. Here's how your spending looks.` : "Loading your data…"}
         actions={
-          <button onClick={openAdd} className="btn-primary hidden lg:inline-flex">
-            <PlusIcon width={18} height={18} /> Add expense
-          </button>
+          <>
+            <button onClick={() => setExportOpen(true)} className="btn-secondary" disabled={status !== "ready" || expenses.length === 0}>
+              <DownloadIcon width={18} height={18} /> Export data
+            </button>
+            <button onClick={openAdd} className="btn-primary hidden lg:inline-flex">
+              <PlusIcon width={18} height={18} /> Add expense
+            </button>
+          </>
         }
       />
+      <ExportDrawer open={exportOpen} onClose={() => setExportOpen(false)} expenses={expenses} initialOptions={defaultExportOptions()} />
 
       {status === "loading" ? (
         <DashboardSkeleton />

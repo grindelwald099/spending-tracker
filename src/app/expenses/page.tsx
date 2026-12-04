@@ -3,7 +3,6 @@
 import { useDeferredValue, useMemo, useState } from "react";
 import { useExpenses } from "@/components/ExpensesProvider";
 import { useExpenseDialogs } from "@/components/ExpenseDialogProvider";
-import { useToast } from "@/components/ToastProvider";
 import { PageHeader } from "@/components/PageHeader";
 import { ExpenseList } from "@/components/ExpenseList";
 import { EMPTY_FILTERS, ExpenseFiltersBar } from "@/components/ExpenseFiltersBar";
@@ -11,8 +10,10 @@ import { EmptyState } from "@/components/EmptyState";
 import { ListSkeleton } from "@/components/Skeletons";
 import { DownloadIcon, PlusIcon } from "@/components/icons";
 import { filterExpenses, sortExpenses, sumAmounts } from "@/lib/expenses";
-import { downloadCSV } from "@/lib/csv";
-import { formatCurrency, todayISO } from "@/lib/format";
+import { formatCurrency } from "@/lib/format";
+import { CATEGORIES } from "@/lib/types";
+import { ExportDrawer } from "@/components/export/ExportDrawer";
+import { defaultExportOptions } from "@/components/export/useExportOptions";
 import type { ExpenseFilters, SortKey } from "@/lib/types";
 
 const PAGE_SIZE = 25;
@@ -20,7 +21,7 @@ const PAGE_SIZE = 25;
 export default function ExpensesPage() {
   const { expenses, status } = useExpenses();
   const { openAdd } = useExpenseDialogs();
-  const { toast } = useToast();
+  const [exportOpen, setExportOpen] = useState(false);
   const [filters, setFilters] = useState<ExpenseFilters>(EMPTY_FILTERS);
   const [sort, setSort] = useState<SortKey>("date-desc");
   const [visible, setVisible] = useState(PAGE_SIZE);
@@ -37,19 +38,6 @@ export default function ExpensesPage() {
     setVisible(PAGE_SIZE);
   }
 
-  function handleExport() {
-    if (results.length === 0) {
-      toast("Nothing to export with the current filters.", { kind: "error" });
-      return;
-    }
-    try {
-      downloadCSV(results, `expenses-${todayISO()}.csv`);
-      toast(`Exported ${results.length} expense${results.length === 1 ? "" : "s"} to CSV`);
-    } catch {
-      toast("Export failed. Please try again.", { kind: "error" });
-    }
-  }
-
   return (
     <>
       <PageHeader
@@ -57,14 +45,25 @@ export default function ExpensesPage() {
         subtitle="Search, filter, edit and export your spending."
         actions={
           <>
-            <button onClick={handleExport} className="btn-secondary" disabled={status !== "ready" || expenses.length === 0}>
-              <DownloadIcon width={18} height={18} /> Export CSV
+            <button onClick={() => setExportOpen(true)} className="btn-secondary" disabled={status !== "ready" || expenses.length === 0}>
+              <DownloadIcon width={18} height={18} /> Export
             </button>
             <button onClick={openAdd} className="btn-primary hidden lg:inline-flex">
               <PlusIcon width={18} height={18} /> Add expense
             </button>
           </>
         }
+      />
+      {/* Opens pre-filled with the page's current category and date filters. */}
+      <ExportDrawer
+        open={exportOpen}
+        onClose={() => setExportOpen(false)}
+        expenses={expenses}
+        initialOptions={defaultExportOptions({
+          from: filters.from,
+          to: filters.to,
+          categories: filters.category === "All" ? [...CATEGORIES] : [filters.category],
+        })}
       />
 
       {status === "loading" ? (

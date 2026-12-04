@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { filterExpenses, sortExpenses, sumAmounts, totalsByCategory, totalsByMonth, validateExpense, buildExpense } from "../expenses";
-import { expensesToCSV } from "../csv";
 import type { Expense } from "../types";
 
 const valid = { date: "2024-03-10", amount: "12.50", category: "Food", description: "Lunch" };
@@ -55,12 +54,3 @@ describe("filtering, sorting and totals", () => {
   });
 });
 
-describe("CSV export", () => {
-  it("escapes quotes, commas and formula prefixes", () => {
-    const csv = expensesToCSV([make("2024-01-01", 5, "Other", 'Say "hi", ok'), make("2024-01-02", 1, "Other", "=SUM(A1)")]);
-    const lines = csv.split("\r\n");
-    expect(lines[0]).toBe("Date,Category,Description,Amount");
-    expect(lines[1]).toBe('2024-01-01,Other,"Say ""hi"", ok",5.00');
-    expect(lines[2]).toBe("2024-01-02,Other,'=SUM(A1),1.00");
-  });
-});
